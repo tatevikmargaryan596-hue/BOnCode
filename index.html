@@ -1,0 +1,1506 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jewelry Shop</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+background: #f5f5f5;
+}
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.top-bar {
+background: white;
+padding: 20px 40px;
+display: flex;
+justify-content: center;
+box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.search-box {
+position: relative;
+width: 100%;
+max-width: 600px;
+}
+.search-box input {
+width: 100%;
+padding: 12px 50px 12px 20px;
+border: 2px solid #e0e0e0;
+border-radius: 25px;
+font-size: 14px;
+outline: none;
+transition: border-color 0.3s;
+}
+.search-box input:focus {
+border-color: #2563eb;
+}
+.search-btn {
+position: absolute;
+right: 5px;
+top: 50%;
+transform: translateY(-50%);
+background: #2563eb;
+border: none;
+width: 36px;
+height: 36px;
+border-radius: 50%;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.search-btn svg {
+width: 18px;
+height: 18px;
+color: white;
+}
+.categories-row {
+background: white;
+padding: 20px 40px;
+display: flex;
+gap: 16px;
+overflow-x: auto;
+border-bottom: 1px solid #e0e0e0;
+align-items: center;
+position: relative;
+}
+.category-item {
+min-width: 140px;
+height: 100px;
+border: 2px solid #e0e0e0;
+border-radius: 12px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 8px;
+cursor: pointer;
+transition: all 0.3s;
+background: white;
+overflow: hidden;
+}
+.category-item:hover {
+border-color: #2563eb;
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(37,99,235,0.15);
+}
+.category-item.active {
+border-color: #2563eb;
+background: #f0f7ff;
+}
+.category-item img {
+width: 60px;
+height: 60px;
+object-fit: contain;
+}
+.category-item span {
+font-size: 13px;
+font-weight: 500;
+color: #333;
+}
+.subcategories-row {
+background: white;
+padding: 16px 40px;
+display: flex;
+gap: 8px;
+align-items: center;
+border-bottom: 1px solid #e0e0e0;
+overflow-x: auto;
+}
+.sub-tab {
+padding: 8px 20px;
+border: 2px solid #e0e0e0;
+border-radius: 20px;
+background: white;
+cursor: pointer;
+font-size: 14px;
+white-space: nowrap;
+transition: all 0.3s;
+}
+.sub-tab:hover {
+border-color: #2563eb;
+}
+.sub-tab.active {
+background: #2563eb;
+color: white;
+border-color: #2563eb;
+}
+.main-wrapper {
+display: flex;
+flex: 1;
+position: relative;
+}
+.filter-toggle-btn {
+position: fixed;
+left: 20px;
+top: 20px;
+background: #2563eb;
+color: white;
+border: none;
+padding: 12px 24px;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+letter-spacing: 1px;
+font-size: 14px;
+z-index: 100;
+transition: all 0.3s;
+box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+}
+.filter-toggle-btn:hover {
+background: #1d4ed8;
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(37,99,235,0.4);
+}
+.filter-panel {
+position: fixed;
+left: -450px;
+top: 0;
+bottom: 0;
+width: 400px;
+background: white;
+padding: 30px;
+border-right: 1px solid #e0e0e0;
+z-index: 99;
+transition: left 0.3s ease;
+overflow-y: auto;
+box-shadow: 4px 0 12px rgba(0,0,0,0.1);
+}
+.filter-panel.open {
+left: 0;
+}
+.filter-overlay {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: rgba(0,0,0,0.5);
+z-index: 98;
+display: none;
+}
+.filter-overlay.show {
+display: block;
+}
+.filter-section {
+margin-bottom: 32px;
+padding-bottom: 28px;
+border-bottom: 1px solid #e0e0e0;
+}
+.filter-section:last-child {
+border-bottom: none;
+margin-bottom: 0;
+padding-bottom: 0;
+}
+.filter-section h3 {
+font-size: 14px;
+margin-bottom: 16px;
+color: #333;
+font-weight: 600;
+}
+.date-row {
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+.date-input-wrapper {
+position: relative;
+display: flex;
+align-items: center;
+}
+.date-input-wrapper label {
+font-size: 12px;
+color: #666;
+min-width: 70px;
+margin-right: 8px;
+}
+.date-input-wrapper input {
+flex: 1;
+padding: 9px 32px 9px 12px;
+border: 1px solid #e0e0e0;
+border-radius: 8px;
+font-size: 12px;
+background: white;
+transition: border-color 0.3s;
+}
+.date-input-wrapper input:focus {
+border-color: #2563eb;
+outline: none;
+}
+.calendar-icon {
+position: absolute;
+right: 12px;
+top: 50%;
+transform: translateY(-50%);
+width: 14px;
+height: 14px;
+color: #999;
+pointer-events: none;
+}
+.price-label {
+font-size: 12px;
+color: #666;
+margin-bottom: 10px;
+display: block;
+font-weight: 500;
+}
+.price-inputs-row {
+display: flex;
+gap: 10px;
+align-items: center;
+margin-top: 10px;
+}
+.price-inputs-row input {
+flex: 1;
+padding: 8px;
+border: 1px solid #e0e0e0;
+border-radius: 6px;
+text-align: center;
+font-size: 12px;
+transition: border-color 0.3s;
+}
+.price-inputs-row input:focus {
+border-color: #2563eb;
+outline: none;
+}
+.price-inputs-row span {
+color: #999;
+font-size: 12px;
+font-weight: 500;
+}
+.gender-select {
+width: 100%;
+padding: 10px;
+border: 1px solid #e0e0e0;
+border-radius: 8px;
+font-size: 12px;
+background: white;
+cursor: pointer;
+transition: border-color 0.3s;
+}
+.gender-select:focus {
+border-color: #2563eb;
+outline: none;
+}
+.save-btn {
+width: 100%;
+padding: 12px;
+background: #2563eb;
+color: white;
+border: none;
+border-radius: 8px;
+font-weight: 600;
+font-size: 13px;
+cursor: pointer;
+margin-top: 16px;
+transition: all 0.3s;
+box-shadow: 0 2px 8px rgba(37,99,235,0.2);
+}
+.save-btn:hover {
+background: #1d4ed8;
+transform: translateY(-1px);
+box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+}
+.products-container {
+flex: 1;
+padding: 24px;
+overflow-y: auto;
+}
+.products-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+gap: 24px;
+}
+.product-card {
+background: white;
+border-radius: 12px;
+overflow: hidden;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+cursor: pointer;
+transition: all 0.3s;
+}
+.product-card:hover {
+transform: translateY(-4px);
+box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+.product-image {
+width: 100%;
+height: 220px;
+object-fit: cover;
+}
+.product-details {
+padding: 16px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.product-code {
+font-size: 13px;
+color: #666;
+font-weight: 500;
+}
+.product-price {
+font-size: 16px;
+font-weight: 700;
+color: #2563eb;
+}
+.floating-buttons {
+position: fixed;
+bottom: 30px;
+right: 30px;
+display: flex;
+gap: 16px;
+align-items: center;
+z-index: 99;
+}
+.add-product-btn {
+background: #2563eb;
+color: white;
+border: none;
+width: 64px;
+height: 64px;
+border-radius: 50%;
+cursor: pointer;
+font-size: 36px;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.3s;
+box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+line-height: 1;
+}
+.add-product-btn:hover {
+background: #1d4ed8;
+transform: scale(1.1);
+box-shadow: 0 6px 20px rgba(37,99,235,0.5);
+}
+.cart-button {
+background: #2563eb;
+color: white;
+border: none;
+padding: 12px 24px;
+border-radius: 24px;
+font-weight: 600;
+font-size: 14px;
+cursor: pointer;
+box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+transition: all 0.3s;
+}
+.cart-button:hover {
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(37,99,235,0.5);
+}
+.modal-backdrop {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: rgba(0,0,0,0.6);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 1000;
+backdrop-filter: blur(4px);
+}
+.modal-content {
+background: white;
+padding: 32px;
+border-radius: 16px;
+max-width: 700px;
+width: 90%;
+max-height: 90vh;
+overflow-y: auto;
+box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal-title {
+font-size: 20px;
+margin-bottom: 24px;
+color: #333;
+font-weight: 700;
+}
+.category-select-grid {
+display: grid;
+grid-template-columns: repeat(6, 1fr);
+gap: 12px;
+margin-bottom: 24px;
+}
+.category-select-item {
+border: 2px solid #e0e0e0;
+border-radius: 8px;
+padding: 12px;
+text-align: center;
+cursor: pointer;
+transition: all 0.3s;
+}
+.category-select-item:hover {
+border-color: #2563eb;
+}
+.category-select-item.active {
+border-color: #2563eb;
+background: #f0f7ff;
+}
+.category-select-item img {
+width: 40px;
+height: 40px;
+object-fit: contain;
+margin-bottom: 8px;
+}
+.category-select-item span {
+font-size: 12px;
+color: #333;
+}
+.form-row {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 16px;
+margin-bottom: 20px;
+}
+.form-field {
+margin-bottom: 20px;
+}
+.form-field label {
+display: block;
+margin-bottom: 8px;
+font-weight: 600;
+color: #555;
+font-size: 13px;
+}
+.form-field input,
+.form-field select {
+width: 100%;
+padding: 12px;
+border: 1px solid #e0e0e0;
+border-radius: 8px;
+font-size: 14px;
+transition: border-color 0.3s;
+}
+.form-field input:focus,
+.form-field select:focus {
+border-color: #2563eb;
+outline: none;
+}
+.image-upload-area {
+border: 2px dashed #e0e0e0;
+border-radius: 8px;
+padding: 40px;
+text-align: center;
+cursor: pointer;
+transition: all 0.3s;
+margin-bottom: 20px;
+}
+.image-upload-area:hover {
+border-color: #2563eb;
+background: #f0f7ff;
+}
+.image-upload-area.has-image {
+border-style: solid;
+border-color: #2563eb;
+padding: 20px;
+}
+.image-upload-area img {
+max-width: 100%;
+max-height: 200px;
+border-radius: 8px;
+}
+.upload-placeholder {
+color: #999;
+}
+.upload-placeholder svg {
+width: 48px;
+height: 48px;
+margin-bottom: 12px;
+color: #ccc;
+}
+.modal-actions {
+display: flex;
+gap: 12px;
+margin-top: 32px;
+justify-content: flex-end;
+}
+.modal-actions button {
+padding: 12px 32px;
+border: none;
+border-radius: 8px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s;
+}
+.btn-primary {
+background: #2563eb;
+color: white;
+}
+.btn-primary:hover {
+background: #1d4ed8;
+transform: translateY(-1px);
+}
+.btn-secondary {
+background: #e0e0e0;
+color: #333;
+}
+.btn-secondary:hover {
+background: #d0d0d0;
+}
+.no-items {
+text-align: center;
+padding: 80px;
+color: #999;
+font-size: 16px;
+grid-column: 1 / -1;
+}
+.product-detail-image {
+width: 100%;
+height: 300px;
+object-fit: cover;
+border-radius: 12px;
+margin-bottom: 24px;
+}
+.product-detail-info {
+margin-bottom: 24px;
+}
+.product-detail-row {
+display: flex;
+justify-content: space-between;
+padding: 12px 0;
+border-bottom: 1px solid #f0f0f0;
+}
+.product-detail-row:last-child {
+border-bottom: none;
+}
+.product-detail-label {
+color: #666;
+font-size: 14px;
+}
+.product-detail-value {
+font-weight: 600;
+color: #333;
+font-size: 14px;
+}
+.product-detail-price {
+font-size: 28px;
+color: #2563eb;
+font-weight: 700;
+margin: 20px 0;
+text-align: center;
+}
+.add-to-cart-btn {
+width: 100%;
+padding: 16px;
+background: #2563eb;
+color: white;
+border: none;
+border-radius: 10px;
+font-size: 16px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+}
+.add-to-cart-btn:hover {
+background: #1d4ed8;
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+}
+.close-modal-btn {
+position: absolute;
+top: 16px;
+right: 16px;
+background: none;
+border: none;
+font-size: 24px;
+cursor: pointer;
+color: #999;
+width: 32px;
+height: 32px;
+display: flex;
+align-items: center;
+justify-content: center;
+border-radius: 50%;
+transition: all 0.3s;
+}
+.close-modal-btn:hover {
+background: #f0f0f0;
+color: #333;
+}
+.modal-content-wrapper {
+position: relative;
+}
+.cart-modal-content {
+max-width: 600px;
+width: 95%;
+}
+.cart-item {
+display: flex;
+gap: 16px;
+padding: 16px 0;
+border-bottom: 1px solid #f0f0f0;
+align-items: center;
+}
+.cart-item:last-child {
+border-bottom: none;
+}
+.cart-item-image {
+width: 80px;
+height: 80px;
+border-radius: 8px;
+object-fit: cover;
+flex-shrink: 0;
+}
+.cart-item-info {
+flex: 1;
+min-width: 0;
+}
+.cart-item-title {
+font-weight: 600;
+color: #333;
+font-size: 14px;
+margin-bottom: 4px;
+}
+.cart-item-code {
+font-size: 12px;
+color: #999;
+margin-bottom: 8px;
+}
+.cart-item-price {
+font-weight: 700;
+color: #2563eb;
+font-size: 16px;
+}
+.cart-item-actions {
+display: flex;
+flex-direction: column;
+gap: 8px;
+align-items: flex-end;
+}
+.cart-remove-btn {
+background: #ef4444;
+color: white;
+border: none;
+padding: 6px 12px;
+border-radius: 6px;
+font-size: 12px;
+cursor: pointer;
+transition: background 0.3s;
+}
+.cart-remove-btn:hover {
+background: #dc2626;
+}
+.cart-view-btn {
+background: #2563eb;
+color: white;
+border: none;
+padding: 6px 12px;
+border-radius: 6px;
+font-size: 12px;
+cursor: pointer;
+transition: background 0.3s;
+}
+.cart-view-btn:hover {
+background: #1d4ed8;
+}
+.cart-total {
+margin-top: 24px;
+padding-top: 20px;
+border-top: 2px solid #e0e0e0;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.cart-total-label {
+font-size: 18px;
+font-weight: 600;
+color: #333;
+}
+.cart-total-price {
+font-size: 24px;
+font-weight: 700;
+color: #2563eb;
+}
+.cart-empty {
+text-align: center;
+padding: 60px 20px;
+color: #999;
+}
+.cart-empty svg {
+width: 64px;
+height: 64px;
+color: #ccc;
+margin-bottom: 16px;
+}
+.checkout-btn {
+width: 100%;
+padding: 16px;
+background: #2563eb;
+color: white;
+border: none;
+border-radius: 10px;
+font-size: 16px;
+font-weight: 600;
+cursor: pointer;
+margin-top: 24px;
+transition: all 0.3s;
+}
+.checkout-btn:hover {
+background: #1d4ed8;
+transform: translateY(-2px);
+}
+.checkout-btn:disabled {
+background: #ccc;
+cursor: not-allowed;
+transform: none;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const initialData = [
+{ id: "A555", price: 2500, type: "rings", subcategory: "Кольцо", gender: "women", date: "2026-01-05", img: "https://n.nordstrommedia.com/it/74a085c3-b026-41d8-b3ef-4136a158f8e3.jpeg?crop=pad&w=780&h=1196" },
+{ id: "A556", price: 3200, type: "rings", subcategory: "Обручальные", gender: "women", date: "2026-01-10", img: "https://media.istockphoto.com/id/1426222506/photo/golden-wedding-rings.jpg?s=612x612&w=0&k=20&c=6iNx6sEwp1ajwx8zMTiwsqAyDWin_ICDxeAx4IA5y5s=" },
+{ id: "A557", price: 4100, type: "rings", subcategory: "Помолвочные", gender: "women", date: "2026-01-15", img: "https://content-pravins.sparkstone.co.uk/13/3/images/catalog/i/xxl_87351-A1SP375902F.jpg" },
+{ id: "A558", price: 2800, type: "rings", subcategory: "Коктейльные", gender: "women", date: "2026-01-20", img: "https://images.squarespace-cdn.com/content/v1/57f7ea3d03596eb277b15ac1/1761221814037-JFP3K9GFE6SV3YU8HJBR/Holiday_Campaign_PDP_Crops-45_PDP_image_square.webp" },
+{ id: "A559", price: 3500, type: "rings", subcategory: "Кольца Кастеты", gender: "women", date: "2026-01-25", img: "https://cdn-media.glamira.com/media/product/newgeneration/view/1/sku/15549gisu1/diamond/diamond-Brillant_AAA/stone2/diamond-Brillant_AAA/stone3/diamond-Brillant_AAA/alloycolour/yellow.jpg" },
+{ id: "A560", price: 2900, type: "rings", subcategory: "Кольцо", gender: "men", date: "2026-02-01", img: "https://www.candere.com/media/jewellery/images/GR00397__1.jpeg" },
+{ id: "B561", price: 4500, type: "necklaces", subcategory: "Цепочки", gender: "women", date: "2026-01-08", img: "https://www.mercury.ru/upload/photo/%D0%90%D0%A0%D0%A20092873/5637148672.jpg" },
+{ id: "B562", price: 5200, type: "necklaces", subcategory: "Подвески", gender: "women", date: "2026-01-12", img: "https://altyngroup.ru/upload/resize_cache/iblock/6f8/500_740_1/sd11jc01tuylx7nyo3zmei68nve9xaxj.jpg" },
+{ id: "B563", price: 6800, type: "necklaces", subcategory: "Кулоны", gender: "women", date: "2026-01-18", img: "https://lh6.googleusercontent.com/proxy/OK81wi-4vMsU8LW54w-lNTPXGpI1BcU15Z34F2U5rJLygdKMrBT3omGNj3F-eMzv_JMk7uXTOZGKTs9cpWX4seByY_I3SE0WHu3FKyG5mZltCvJS" },
+{ id: "C565", price: 3200, type: "earrings", subcategory: "Серьги-гвоздики", gender: "women", date: "2026-01-06", img: "https://ir.ozone.ru/s3/multimedia-6/c1000/6172852170.jpg" },
+{ id: "C566", price: 4100, type: "earrings", subcategory: "Висячие", gender: "women", date: "2026-01-14", img: "https://g4.sunlight.net/r/w400/q91/media/products/feb11d67d691f6f42a47194f51c8139d89fac786.jpg" },
+{ id: "D569", price: 3700, type: "bracelets", subcategory: "Теннисные", gender: "women", date: "2026-01-09", img: "https://jianlondon.co.uk/prodimages/Large/72330YNC-2.jpg" },
+{ id: "D570", price: 4200, type: "bracelets", subcategory: "Шармы", gender: "women", date: "2026-01-16", img: "https://i5.walmartimages.com/seo/White-Diamond-Accent-14kt-Gold-Plated-Brass-Oval-Bracelet-7-75_ea1d4c46-f303-4285-9b3a-e3e9765321bc_1.d79aa3e91fae416eee425d5734d41069.jpeg" },
+{ id: "E571", price: 3800, type: "brooches", subcategory: "Брошь", gender: "women", date: "2026-01-11", img: "https://sukkhi.com/cdn/shop/products/SKR108673.jpg?v=1661428584&width=1500" },
+{ id: "E572", price: 4500, type: "brooches", subcategory: "Брошь", gender: "women", date: "2026-01-19", img: "https://media2.newlookassets.com/i/newlook/906754092/womens/accessories/jewellery/silver-diamante-flower-brooch.jpg?strip=true&qlt=50&w=720" },
+{ id: "E573", price: 5200, type: "brooches", subcategory: "Брошь", gender: "women", date: "2026-01-23", img: "https://sukkhi.com/cdn/shop/products/SKR108671.jpg?v=1661428577&width=1500" },
+{ id: "E574", price: 5200, type: "brooches", subcategory: "Брошь", gender: "men", date: "2026-01-23", img: "https://waltonsjewelry.com/cdn/shop/articles/IMG_9939_copy-428095_397b7dfe-0bc4-42e7-9fc0-0fb224f465f9.jpg?v=1746552201" },
+{ id: "E575", price: 5200, type: "brooches", subcategory: "Брошь", gender: "men", date: "2026-01-23", img: "https://jeluxa.com/cdn/shop/files/EagleBroochPinforMenWomen1.jpg?v=1737635015" },
+{ id: "F565", price: 3200, type: "earrings", subcategory: "Серьги", gender: "women", date: "2026-01-06", img: "https://kinclimg9.bluestone.com/f_jpg,c_scale,w_828,q_80,b_rgb:f0f0f0/giproduct/BISP0076D08_YAA18PRWHPRWFXXXX_ABCD00-PICS-00004-1024-29713.png" },
+{ id: "G566", price: 7200, type: "rings", subcategory: "Обручальные", gender: "men", date: "2026-01-10", img: "https://artnevaspb.ru/wp-content/uploads/2016/02/obruchalnoe-kolco-24.jpg" },
+{ id: "G666", price: 7200, type: "rings", subcategory: "Обручальные", gender: "men", date: "2026-01-10", img: "https://www.ricchezza.ru/wp-content/uploads/2020/10/rs22new3_1k.jpg" },
+{ id: "G267", price: 7200, type: "rings", subcategory: "Обручальные", gender: "men", date: "2026-01-11", img: "https://admin.stylegold.by/media-files/images/catalog/ko25_0000__7a729a35-420d-4550-8fff-00449678664e.jpg" },
+{ id: "G268", price: 7200, type: "rings", subcategory: "Обручальные", gender: "men", date: "2026-01-12", img: "https://ardash.jewelry/wp-content/uploads/2025/05/marriagering309-520x520.jpg" },
+{ id: "G467", price: 3200, type: "rings", subcategory: "Кольцо", gender: "men", date: "2026-01-12", img: "https://cdn.caratlane.com/media/catalog/product/cache/6/image/480x480/9df78eab33525d08d6e5fb8d27136e95/K/R/KR01983-2Y0000_11_listfront.jpg" },
+{ id: "J463", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "women", date: "2026-01-18", img: "https://www.candere.com/media/jewellery/images/MKD1073YG_1.jpeg" },
+{ id: "J163", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "women", date: "2026-01-18", img: "https://www.candere.com/media/jewellery/images/GR00777__1.jpeg" },
+{ id: "J763", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "women", date: "2026-01-18", img: "https://nikijewels.in/cdn/shop/products/APD0046F_800x.jpg?v=1622878244" },
+{ id: "J183", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "women", date: "2026-01-18", img: "https://cdn-media.glamira.com/media/product/newgeneration/view/1/sku/ywain-u/diamond/diamond-sapphire_AAA/alloycolour/yellow.jpg" },
+{ id: "J583", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "women", date: "2026-01-18", img: "https://www.jewelove.in/cdn/shop/files/jewelove-lightweight-platinum-rose-gold-chain-for-women-jl-pt-764-14689102069853_1821x.jpg?v=1682595002" },
+{ id: "J535", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "men", date: "2026-01-11", img: "https://leserey.com/cdn/shop/files/mary-pendant-cross-necklace-841556.png?v=1749391085" },
+{ id: "J504", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "men", date: "2026-05-22", img: "https://www.acraymondfunerals.com.au/wp-content/uploads/2022/08/IJ-CPCs.jpg" },
+{ id: "J505", price: 6800, type: "pendants", subcategory: "Кулоны", gender: "men", date: "2026-05-23", img: "https://kinclimg5.bluestone.com/f_jpg,c_scale,w_828,q_80,b_rgb:f0f0f0/giproduct/BISM0025P29_YAA22XXXXXXXXXXXX_ABCD00-PICS-00004-1024-10161.png" },
+{ id: "H463", price: 6800, type: "chains", subcategory: "Цепь", gender: "women", date: "2026-05-19", img: "https://kinclimg9.bluestone.com/f_jpg,c_scale,w_828,q_80,b_rgb:f0f0f0/giproduct/BVCK0530C03_YAA22XXXXXXXXXXXX_ABCD00-PICS-00003-1024-35212.png" },
+{ id: "H163", price: 6800, type: "chains", subcategory: "Цепь", gender: "women", date: "2026-04-15", img: "https://amyojewelry.com/cdn/shop/files/NK_heart_gv_aw_090_240G-1_AR1x1_C240626.jpg?v=1720448695&width=2000" },
+{ id: "H763", price: 6800, type: "chains", subcategory: "Цепь", gender: "women", date: "2026-02-7", img: "https://lovinitydiamond.com/cdn/shop/collections/GB101775.jpg?v=1743702611&width=2048" },
+{ id: "H183", price: 6800, type: "chains", subcategory: "Цепь", gender: "women", date: "2026-03-3", img: "https://m.media-amazon.com/images/I/713TkTwniTL._UY1000_.jpg" },
+{ id: "H583", price: 6800, type: "chains", subcategory: "Цепь", gender: "men", date: "2026-04-2", img: "https://res.cloudinary.com/mejuri-com/image/upload/q_auto,f_auto/v1733866161/1-MENSOXSILVER-2.4mmWheatChainNecklaceOXSilver-SS-Stack_062.webp" },
+{ id: "H504", price: 6800, type: "chains", subcategory: "Цепь", gender: "men", date: "2026-03-8", img: "https://www.thesteelshop.com/cdn/shop/products/men-necklace-9mm-figaro-link-engravable-chain-1.jpg?v=1762202190&width=1946" },
+{ id: "H535", price: 6800, type: "chains", subcategory: "Цепь", gender: "men", date: "2026-02-1", img: "https://cdn.saksfifthavenue.com/is/image/saks/021125_VISUAL_NAV_MS_JEWELRY_2?scl=1&qlt=85" },
+
+
+
+{ id: "H569", price: 3700, type: "bracelets", subcategory: "Браслеты", gender: "men", date: "2026-01-09", img: "https://www.zeades.com/cdn/shop/files/tangonabyss_chandelierblueimperial_2.jpg?v=1712572856&width=1200" },
+{ id: "H570", price: 3700, type: "bracelets", subcategory: "Браслеты", gender: "men", date: "2026-01-10", img: "https://cdn-media.glamira.com/media/product/newgeneration/view/1/sku/15061diagonal/diamond/diamond-Brillant_AAA/alloycolour/white/accent/black.jpg" },
+{ id: "H589", price: 3700, type: "bracelets", subcategory: "Браслеты", gender: "men", date: "2026-01-09", img: "https://cdn.shopify.com/s/files/1/1875/0995/files/mens-bracelets-10kt-yellow-gold-mens-round-diamond-link-bracelet-4-12-cttw-splendid-jewellery-mens-diamond-bracelets-gnd-164570-346003.jpg?v=1753955253" },
+{ id: "H571", price: 3700, type: "bracelets", subcategory: "Браслеты", gender: "men", date: "2026-01-11", img: "https://cdn.caratlane.com/media/catalog/product/cache/6/image/480x480/9df78eab33525d08d6e5fb8d27136e95/K/T/KT02127-2Y0000_11_listfront.jpg" },
+
+{ id: "A601", price: 3200, type: "earrings", subcategory: "Серьги-гвоздики", gender: "men", date: "2026-01-06", img: "https://cdn-media.glamira.com/media/product/newgeneration/view/3/sku/foxen-d1/diamond/diamond-Brillant_AAA/alloycolour/yellow.jpg" },
+{ id: "A602", price: 3200, type: "earrings", subcategory: "Серьги", gender: "men", date: "2026-01-06", img: "https://kinclimg9.bluestone.com/f_jpg,c_scale,w_1024,q_80,b_rgb:f0f0f0/giproduct/BINS0839H10_YAA22XXXXXXXXXXXX_ABCD00-PICS-00004-1024-63844.png" },
+{ id: "A603", price: 3200, type: "earrings", subcategory: "Серьги", gender: "men", date: "2026-01-06", img: "https://gibjewels.com/79158-medium_default/gold-hoops-.jpg" },
+{ id: "A604", price: 3200, type: "earrings", subcategory: "Серьги-гвоздики", gender: "men", date: "2026-01-06", img: "https://truthjewel.com/cdn/shop/files/SE10290A.jpg?v=1693983985&width=1445" },
+
+{ id: "I201", price: 5200, type: "necklaces", subcategory: "Подвески", gender: "men", date: "2026-01-12", img: "https://manssion.com/cdn/shop/files/MNS0523010_SS.png?v=1687996098" },
+{ id: "I103", price: 5200, type: "necklaces", subcategory: "Подвески", gender: "men", date: "2026-01-12", img: "https://www.mvmt.com/dw/image/v2/BDKZ_PRD/on/demandware.static/-/Sites-mgi-master/default/dw0271a788/images/products/28200453_d.jpg?sw=512&sh=512&q=85" },
+{ id: "I152", price: 5200, type: "necklaces", subcategory: "Подвески", gender: "men", date: "2026-01-12", img: "https://dam.helzberg.com/transform/27e8bc8c-082f-436d-a782-ba2bfdf9805e/image-mens-diamond-accent-stick-pendant-in-vermeil-2738248-JPG?io=transform%3Afit%2Cwidth%3A990%2Cheight%3A990" },
+{ id: "I112", price: 5200, type: "necklaces", subcategory: "Кулоны", gender: "men", date: "2026-01-12", img: "https://cdn-media.glamira.com/media/product/newgeneration/view/1/sku/unsound1/diamond/greendiamond_A/alloycolour/yellow.jpg" },
+{ id: "I162", price: 5200, type: "necklaces", subcategory: "Подвески", gender: "men", date: "2026-01-12", img: "https://i5.walmartimages.com/asr/30c49a91-0441-4b43-932b-99cd2973045a.fe775e3da5497b72edaac8a868a9ea1b.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF" },
+
+
+
+
+
+
+
+];
+const categoryImages = {
+rings: "https://www.robbinsbrothers.com/media/catalog/product/a/6/a6e180d52e7c0dd90701ef58cd841eb83df16dea29b9fb9b4357a67ea613558e.jpeg?quality=100&bg-color=255,255,255&fit=bounds&height=700&width=700&canvas=700:700",
+necklaces: "https://www.oliviaburton.com/dw/image/v2/BDKZ_PRD/on/demandware.static/-/Sites-mgi-master/default/dwcd9f43f0/images/products/24100187_1.jpg?sw=1660&sh=1660&q=85",
+earrings: "https://www.milajewels.com/cdn/shop/files/universe-earrings-584574.png?v=1747406609&width=2048",
+chains: "https://brother-and-sisters.com/cdn/shop/products/the-chain-female-gold-necklace-gold-chains-for-women-women-s-necklace-necklace-brother-sisters-1152591636_1280x.jpg?v=1745083987",
+brooches: "https://i.ebayimg.com/images/g/5cIAAeSwNJtoCryQ/s-l1200.jpg",
+pendants: "https://cdn-media.glamira.com/media/product/newgeneration/view/1/sku/5108bowser/diamond/yellow-sapphire_AAAAA/alloycolour/white.jpg",
+bracelets: "https://www.uhrenschmuck24.ch/media/catalog/product/img/1/image/1080x1080/s/w/swarovski-dextera-armreif-magnetischer-verschluss-weiss-goldlegierungsschicht-m5669498-171255814332.jpg"
+};
+const defaultCategories = [
+{ id: 'rings', name: 'Кольцо' },
+{ id: 'necklaces', name: 'Колье' },
+{ id: 'earrings', name: 'Серьги' },
+{ id: 'chains', name: 'Цепь' },
+{ id: 'brooches', name: 'Брошь' },
+{ id: 'pendants', name: 'Кулоны' },
+{ id: 'bracelets', name: 'Браслеты' },
+];
+const subcategories = {
+rings: ['Обручальные', 'Кольца Кастеты', 'Коктейльные', 'Помолвочные'],
+necklaces: ['Все', 'Цепочки', 'Подвески', 'Чокеры'],
+earrings: ['Все', 'Серьги-гвоздики', 'Висячие'],
+bracelets: ['Все', 'Теннисные', 'Шармы'],
+chains: ['Все'],
+brooches: ['Все', 'Брошь'],
+pendants: ['Все'],
+};
+const formatDateForDisplay = (dateStr) => {
+if (!dateStr) return '';
+const date = new Date(dateStr);
+const day = String(date.getDate()).padStart(2, '0');
+const month = String(date.getMonth() + 1).padStart(2, '0');
+const year = date.getFullYear();
+return `${day}.${month}.${year}`;
+};
+const formatDateForInput = (dateStr) => {
+if (!dateStr) return '';
+const parts = dateStr.split('.');
+if (parts.length === 3) {
+return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+return dateStr;
+};
+const encodeURL = (state) => {
+const params = new URLSearchParams();
+if (state.category !== 'rings') params.set('cat', state.category);
+if (state.subcategory && state.subcategory !== 'Все') params.set('sub', state.subcategory);
+if (state.search) params.set('q', state.search);
+if (state.gender !== 'all') params.set('g', state.gender);
+if (state.priceMin !== 0) params.set('min', state.priceMin);
+if (state.priceMax !== 20000) params.set('max', state.priceMax);
+if (state.dateFrom) params.set('df', state.dateFrom);
+if (state.dateTo) params.set('dt', state.dateTo);
+return params.toString();
+};
+const decodeURL = () => {
+const params = new URLSearchParams(window.location.search);
+return {
+category: params.get('cat') || 'rings',
+subcategory: params.get('sub') || '',
+search: params.get('q') || '',
+gender: params.get('g') || 'all',
+priceMin: parseInt(params.get('min')) || 0,
+priceMax: parseInt(params.get('max')) || 20000,
+dateFrom: params.get('df') || '',
+dateTo: params.get('dt') || '',
+};
+};
+const updateURL = (state) => {
+const query = encodeURL(state);
+window.history.replaceState({}, '', query ? `?${query}` : window.location.pathname);
+};
+const App = () => {
+const urlState = decodeURL();
+const [products, setProducts] = useState(initialData);
+const [categories, setCategories] = useState(defaultCategories);
+const [category, setCategory] = useState(urlState.category);
+const [subcategory, setSubcategory] = useState(urlState.subcategory);
+const [search, setSearch] = useState(urlState.search);
+const [gender, setGender] = useState(urlState.gender);
+const [priceMin, setPriceMin] = useState(urlState.priceMin);
+const [priceMax, setPriceMax] = useState(urlState.priceMax);
+const [dateFrom, setDateFrom] = useState(urlState.dateFrom);
+const [dateTo, setDateTo] = useState(urlState.dateTo);
+const [cart, setCart] = useState([]);
+const [showCategoryModal, setShowCategoryModal] = useState(false);
+const [showProductModal, setShowProductModal] = useState(false);
+const [showDetailModal, setShowDetailModal] = useState(false);
+const [showCartModal, setShowCartModal] = useState(false);
+const [showFilterPanel, setShowFilterPanel] = useState(false);
+const [selectedProduct, setSelectedProduct] = useState(null);
+const [newCategory, setNewCategory] = useState({ name: '', img: '' });
+const [newProduct, setNewProduct] = useState({
+id: '', price: '', type: 'rings', subcategory: '', gender: 'women', date: '', img: ''
+});
+const [prodPriceMin, setProdPriceMin] = useState(0);
+const [prodPriceMax, setProdPriceMax] = useState(10000);
+
+useEffect(() => {
+updateURL({ category, subcategory, search, gender, priceMin, priceMax, dateFrom, dateTo });
+}, [category, subcategory, search, gender, priceMin, priceMax, dateFrom, dateTo]);
+
+// PROFESSIONAL SEARCH LOGIC
+useEffect(() => {
+if (!search) return;
+
+const lowerSearch = search.toLowerCase().trim();
+
+// 1. Check if search matches a Category Name
+const matchedCategory = categories.find(cat => 
+cat.name.toLowerCase().includes(lowerSearch)
+);
+
+if (matchedCategory) {
+// If matches category, switch to that category and show ALL its items
+setCategory(matchedCategory.id);
+setSubcategory('');
+} 
+// If no category matches, we stay in "Global Search Mode" 
+// (handled in filteredProducts logic)
+}, [search, categories]);
+
+const handleSearch = (value) => {
+setSearch(value);
+};
+
+const handleSearchClick = () => {
+// Trigger logic if needed
+};
+
+const handleKeyPress = (e) => {
+if (e.key === 'Enter') {
+handleSearchClick();
+}
+};
+
+const filteredProducts = products.filter(p => {
+// CASE 1: Search is active
+if (search && search.trim() !== '') {
+const lowerSearch = search.toLowerCase();
+
+// Check if this search term matches a category name
+const isCategoryMatch = categories.some(cat => cat.name.toLowerCase().includes(lowerSearch));
+
+if (isCategoryMatch) {
+// If it's a category match, we only show items from that category (which is now set in state)
+// We ignore the text filter for individual items to show "full assortment"
+return p.type === category;
+} else {
+// If NOT a category match, do a Global Text Search across ALL products
+const matchesText = 
+p.subcategory.toLowerCase().includes(lowerSearch) || 
+p.type.toLowerCase().includes(lowerSearch) ||
+p.id.toLowerCase().includes(lowerSearch);
+
+// Apply other filters (price, gender, date) even in global search
+const matchGender = gender === 'all' || p.gender === gender;
+const matchPrice = p.price >= priceMin && p.price <= priceMax;
+let matchDateFrom = true;
+let matchDateTo = true;
+if (dateFrom) {
+const parsedFrom = formatDateForInput(dateFrom);
+if (parsedFrom) matchDateFrom = new Date(p.date) >= new Date(parsedFrom);
+}
+if (dateTo) {
+const parsedTo = formatDateForInput(dateTo);
+if (parsedTo) matchDateTo = new Date(p.date) <= new Date(parsedTo);
+}
+
+return matchesText && matchGender && matchPrice && matchDateFrom && matchDateTo;
+}
+}
+
+// CASE 2: No Search (Normal Browsing)
+const matchCategory = p.type === category;
+const matchSub = !subcategory || subcategory === 'Все' || p.subcategory === subcategory;
+const matchGender = gender === 'all' || p.gender === gender;
+const matchPrice = p.price >= priceMin && p.price <= priceMax;
+let matchDateFrom = true;
+let matchDateTo = true;
+if (dateFrom) {
+const parsedFrom = formatDateForInput(dateFrom);
+if (parsedFrom) matchDateFrom = new Date(p.date) >= new Date(parsedFrom);
+}
+if (dateTo) {
+const parsedTo = formatDateForInput(dateTo);
+if (parsedTo) matchDateTo = new Date(p.date) <= new Date(parsedTo);
+}
+return matchCategory && matchSub && matchGender && matchPrice && matchDateFrom && matchDateTo;
+});
+
+const addToCart = (product) => {
+setCart([...cart, { ...product, cartId: Date.now() }]);
+};
+const removeFromCart = (cartId) => {
+setCart(cart.filter(item => item.cartId !== cartId));
+};
+const openProductDetail = (product) => {
+setSelectedProduct(product);
+setShowDetailModal(true);
+};
+const addCategory = () => {
+if (!newCategory.name) return;
+const newId = newCategory.name.toLowerCase().replace(/\s+/g, '_');
+const newCat = { id: newId, name: newCategory.name };
+setCategories([...categories, newCat]);
+setShowCategoryModal(false);
+setNewCategory({ name: '', img: '' });
+};
+const addProduct = () => {
+if (!newProduct.id || !newProduct.price || !newProduct.img) {
+alert('Пожалуйста, заполните все обязательные поля и добавьте фото');
+return;
+}
+const productToAdd = {
+...newProduct,
+price: Number(newProduct.price),
+date: new Date().toISOString().split('T')[0]
+};
+setProducts([...products, productToAdd]);
+setShowProductModal(false);
+setNewProduct({ id: '', price: '', type: 'rings', subcategory: '', gender: 'women', date: '', img: '' });
+};
+const handleSaveFilters = () => {
+setShowFilterPanel(false);
+};
+const handleImageUpload = (e, isProduct = true) => {
+const file = e.target.files[0];
+if (file) {
+const reader = new FileReader();
+reader.onloadend = () => {
+if (isProduct) {
+setNewProduct({...newProduct, img: reader.result});
+} else {
+setNewCategory({...newCategory, img: reader.result});
+}
+};
+reader.readAsDataURL(file);
+}
+};
+const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+return (
+<div className="app">
+<div className="top-bar">
+<div className="search-box">
+<input
+type="text"
+placeholder="Поиск по названию, артикулу..."
+value={search}
+onChange={(e) => handleSearch(e.target.value)}
+onKeyPress={handleKeyPress}
+/>
+<button className="search-btn" onClick={handleSearchClick}>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+<circle cx="11" cy="11" r="8"/>
+<path d="m21 21-4.35-4.35"/>
+</svg>
+</button>
+</div>
+</div>
+<div className="categories-row">
+{categories.map(cat => (
+<div
+key={cat.id}
+className={`category-item ${category === cat.id && !search ? 'active' : ''}`}
+onClick={() => { 
+setCategory(cat.id); 
+setSubcategory(''); 
+setSearch(''); // Clear search when clicking category manually
+}}
+>
+<img src={categoryImages[cat.id] || categoryImages.rings} alt={cat.name} />
+<span>{cat.name}</span>
+</div>
+))}
+</div>
+<div className="subcategories-row">
+{!search && (subcategories[category] || []).map(sub => (
+<button
+key={sub}
+className={`sub-tab ${subcategory === sub ? 'active' : ''}`}
+onClick={() => setSubcategory(sub)}
+>
+{sub}
+</button>
+))}
+{search && <span style={{color: '#666', fontSize: '14px'}}>
+{categories.some(c => c.name.toLowerCase().includes(search.toLowerCase())) 
+? `Категория: ${categories.find(c => c.name.toLowerCase().includes(search.toLowerCase())).name}` 
+: `Поиск: "${search}"`}
+</span>}
+</div>
+<button 
+className="filter-toggle-btn"
+onClick={() => setShowFilterPanel(!showFilterPanel)}
+>
+{showFilterPanel ? '✕ Закрыть' : '⚙ Фильтр'}
+</button>
+<div className={`filter-overlay ${showFilterPanel ? 'show' : ''}`} onClick={() => setShowFilterPanel(false)}></div>
+<div className={`filter-panel ${showFilterPanel ? 'open' : ''}`}>
+<div className="filter-section">
+<h3>Дата</h3>
+<div className="date-row">
+<div className="date-input-wrapper">
+<label>От</label>
+<input
+type="date"
+value={dateFrom ? formatDateForInput(dateFrom) : ''}
+onChange={(e) => {
+const val = e.target.value;
+if (val) {
+const parts = val.split('-');
+setDateFrom(`${parts[2]}.${parts[1]}.${parts[0]}`);
+} else {
+setDateFrom('');
+}
+}}
+/>
+</div>
+<div className="date-input-wrapper">
+<label>До</label>
+<input
+type="date"
+value={dateTo ? formatDateForInput(dateTo) : ''}
+onChange={(e) => {
+const val = e.target.value;
+if (val) {
+const parts = val.split('-');
+setDateTo(`${parts[2]}.${parts[1]}.${parts[0]}`);
+} else {
+setDateTo('');
+}
+}}
+/>
+</div>
+</div>
+</div>
+<div className="filter-section">
+<label className="price-label">Цена</label>
+<div className="price-inputs-row">
+<input
+type="number"
+placeholder="От"
+value={priceMin || ''}
+onChange={(e) => setPriceMin(Number(e.target.value))}
+/>
+<span>—</span>
+<input
+type="number"
+placeholder="До"
+value={priceMax || ''}
+onChange={(e) => setPriceMax(Number(e.target.value))}
+/>
+</div>
+</div>
+<div className="filter-section">
+<label className="price-label">Цена Производства</label>
+<div className="price-inputs-row">
+<input
+type="number"
+placeholder="От"
+value={prodPriceMin || ''}
+onChange={(e) => setProdPriceMin(Number(e.target.value))}
+/>
+<span>—</span>
+<input
+type="number"
+placeholder="До"
+value={prodPriceMax || ''}
+onChange={(e) => setProdPriceMax(Number(e.target.value))}
+/>
+</div>
+</div>
+<div className="filter-section">
+<h3>Пол</h3>
+<select
+className="gender-select"
+value={gender}
+onChange={(e) => setGender(e.target.value)}
+>
+<option value="all">Все</option>
+<option value="women">Женский</option>
+<option value="men">Мужской</option>
+</select>
+</div>
+<button className="save-btn" onClick={handleSaveFilters}>
+Сохранить
+</button>
+</div>
+<div className="main-wrapper">
+<div className="products-container">
+<div className="products-grid">
+{filteredProducts.length > 0 ? filteredProducts.map(product => (
+<div key={product.id} className="product-card" onClick={() => openProductDetail(product)}>
+<img src={product.img} alt={product.subcategory} className="product-image" />
+<div className="product-details">
+<span className="product-code">{product.id}</span>
+<span className="product-price">{product.price}$</span>
+</div>
+</div>
+)) : (
+<div className="no-items">Нет товаров</div>
+)}
+</div>
+</div>
+</div>
+<div className="floating-buttons">
+<button 
+className="add-product-btn"
+onClick={() => setShowProductModal(true)}
+title="Добавить изделие"
+>
++
+</button>
+<button className="cart-button" onClick={() => setShowCartModal(true)}>
+Корзина ({cart.length})
+</button>
+</div>
+{showDetailModal && selectedProduct && (
+<div className="modal-backdrop" onClick={() => setShowDetailModal(false)}>
+<div className="modal-content" onClick={e => e.stopPropagation()}>
+<div className="modal-content-wrapper">
+<button className="close-modal-btn" onClick={() => setShowDetailModal(false)}>×</button>
+<img src={selectedProduct.img} alt={selectedProduct.subcategory} className="product-detail-image" />
+<div className="product-detail-info">
+<div className="product-detail-row">
+<span className="product-detail-label">Артикул</span>
+<span className="product-detail-value">{selectedProduct.id}</span>
+</div>
+<div className="product-detail-row">
+<span className="product-detail-label">Категория</span>
+<span className="product-detail-value">
+{categories.find(c => c.id === selectedProduct.type)?.name || selectedProduct.type}
+</span>
+</div>
+<div className="product-detail-row">
+<span className="product-detail-label">Подкатегория</span>
+<span className="product-detail-value">{selectedProduct.subcategory}</span>
+</div>
+<div className="product-detail-row">
+<span className="product-detail-label">Пол</span>
+<span className="product-detail-value">
+{selectedProduct.gender === 'women' ? 'Женский' : selectedProduct.gender === 'men' ? 'Мужской' : 'Унисекс'}
+</span>
+</div>
+<div className="product-detail-row">
+<span className="product-detail-label">Дата добавления</span>
+<span className="product-detail-value">{formatDateForDisplay(selectedProduct.date)}</span>
+</div>
+</div>
+<div className="product-detail-price">{selectedProduct.price}$</div>
+<button
+className="add-to-cart-btn"
+onClick={() => {
+addToCart(selectedProduct);
+setShowDetailModal(false);
+}}
+>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+<circle cx="9" cy="21" r="1"/>
+<circle cx="20" cy="21" r="1"/>
+<path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+</svg>
+Добавить в корзину
+</button>
+</div>
+</div>
+</div>
+)}
+{showCartModal && (
+<div className="modal-backdrop" onClick={() => setShowCartModal(false)}>
+<div className="modal-content cart-modal-content" onClick={e => e.stopPropagation()}>
+<div className="modal-content-wrapper">
+<button className="close-modal-btn" onClick={() => setShowCartModal(false)}>×</button>
+<h2 className="modal-title">Корзина ({cart.length})</h2>
+{cart.length === 0 ? (
+<div className="cart-empty">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+<circle cx="9" cy="21" r="1"/>
+<circle cx="20" cy="21" r="1"/>
+<path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+</svg>
+<p>Ваша корзина пуста</p>
+</div>
+) : (
+<>
+{cart.map(item => (
+<div key={item.cartId} className="cart-item">
+<img src={item.img} alt={item.subcategory} className="cart-item-image" />
+<div className="cart-item-info">
+<div className="cart-item-title">{item.subcategory}</div>
+<div className="cart-item-code">Артикул: {item.id}</div>
+<div className="cart-item-price">{item.price}$</div>
+</div>
+<div className="cart-item-actions">
+<button
+className="cart-view-btn"
+onClick={() => {
+setShowCartModal(false);
+openProductDetail(item);
+}}
+>
+Просмотр
+</button>
+<button
+className="cart-remove-btn"
+onClick={() => removeFromCart(item.cartId)}
+>
+Удалить
+</button>
+</div>
+</div>
+))}
+<div className="cart-total">
+<span className="cart-total-label">Итого:</span>
+<span className="cart-total-price">{cartTotal}$</span>
+</div>
+<button
+className="checkout-btn"
+onClick={() => alert('Заказ оформлен!')}
+>
+Оформить заказ
+</button>
+</>
+)}
+</div>
+</div>
+</div>
+)}
+{showCategoryModal && (
+<div className="modal-backdrop" onClick={() => setShowCategoryModal(false)}>
+<div className="modal-content" onClick={e => e.stopPropagation()}>
+<div className="modal-content-wrapper">
+<button className="close-modal-btn" onClick={() => setShowCategoryModal(false)}>×</button>
+<h2 className="modal-title">Новая категория</h2>
+<div className="form-field">
+<label>Название категории</label>
+<input
+type="text"
+value={newCategory.name}
+onChange={(e) => setNewCategory({...newCategory, name: e.target.value})}
+placeholder="Например: Кольца"
+/>
+</div>
+<div className="form-field">
+<label>Изображение</label>
+<div 
+className={`image-upload-area ${newCategory.img ? 'has-image' : ''}`}
+onClick={() => document.getElementById('categoryImageInput').click()}
+>
+{newCategory.img ? (
+<img src={newCategory.img} alt="Preview" />
+) : (
+<div className="upload-placeholder">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+<circle cx="8.5" cy="8.5" r="1.5"/>
+<polyline points="21 15 16 10 5 21"/>
+</svg>
+<p>Нажмите для загрузки фото</p>
+</div>
+)}
+</div>
+<input
+type="file"
+id="categoryImageInput"
+accept="image/*"
+style={{display: 'none'}}
+onChange={(e) => handleImageUpload(e, false)}
+/>
+</div>
+<div className="modal-actions">
+<button className="btn-secondary" onClick={() => setShowCategoryModal(false)}>Отмена</button>
+<button className="btn-primary" onClick={addCategory}>Добавить</button>
+</div>
+</div>
+</div>
+</div>
+)}
+{showProductModal && (
+<div className="modal-backdrop" onClick={() => setShowProductModal(false)}>
+<div className="modal-content" onClick={e => e.stopPropagation()}>
+<div className="modal-content-wrapper">
+<button className="close-modal-btn" onClick={() => setShowProductModal(false)}>×</button>
+<h2 className="modal-title">Добавить Изделия</h2>
+<div className="category-select-grid">
+{categories.map(cat => (
+<div
+key={cat.id}
+className={`category-select-item ${newProduct.type === cat.id ? 'active' : ''}`}
+onClick={() => setNewProduct({...newProduct, type: cat.id, subcategory: ''})}
+>
+<img src={categoryImages[cat.id] || categoryImages.rings} alt={cat.name} />
+<span>{cat.name}</span>
+</div>
+))}
+</div>
+<div className="image-upload-area" onClick={() => document.getElementById('productImageInput').click()}>
+{newProduct.img ? (
+<img src={newProduct.img} alt="Preview" />
+) : (
+<div className="upload-placeholder">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+<circle cx="8.5" cy="8.5" r="1.5"/>
+<polyline points="21 15 16 10 5 21"/>
+</svg>
+<p>Загрузить фото</p>
+</div>
+)}
+</div>
+<input
+type="file"
+id="productImageInput"
+accept="image/*"
+style={{display: 'none'}}
+onChange={(e) => handleImageUpload(e, true)}
+/>
+<div className="form-row">
+<div className="form-field">
+<label>Артикул</label>
+<input
+type="text"
+value={newProduct.id}
+onChange={(e) => setNewProduct({...newProduct, id: e.target.value})}
+placeholder="A555"
+/>
+</div>
+<div className="form-field">
+<label>Цена</label>
+<input
+type="number"
+value={newProduct.price}
+onChange={(e) => setNewProduct({...newProduct, price: e.target.value})}
+placeholder="2500"
+/>
+</div>
+</div>
+<div className="form-field">
+<label>Подкатегория</label>
+<select
+value={newProduct.subcategory}
+onChange={(e) => setNewProduct({...newProduct, subcategory: e.target.value})}
+>
+<option value="">Выберите подкатегорию</option>
+{(subcategories[newProduct.type] || []).map(sub => (
+<option key={sub} value={sub}>{sub}</option>
+))}
+</select>
+</div>
+<div className="form-field">
+<label>Пол</label>
+<select
+value={newProduct.gender}
+onChange={(e) => setNewProduct({...newProduct, gender: e.target.value})}
+>
+<option value="women">Женский</option>
+<option value="men">Мужской</option>
+</select>
+</div>
+<div className="modal-actions">
+<button className="btn-secondary" onClick={() => setShowProductModal(false)}>Отмена</button>
+<button className="btn-primary" onClick={addProduct}>Добавить</button>
+</div>
+</div>
+</div>
+</div>
+)}
+</div>
+);
+};
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
